@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fin-ledger-api"
+version = "1.0.0"
+description = "Double-entry financial ledger engine with atomic postings, reconciliation, reporting and an append-only audit trail."
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Dasari Bhavani Shankar" }]
+requires-python = ">=3.11"
+keywords = ["ledger", "accounting", "double-entry", "reconciliation", "finance"]
+classifiers = [
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Accounting",
+]
+
+[project.urls]
+Homepage = "https://github.com/Shankar1234566/fin-ledger-api"
+Repository = "https://github.com/Shankar1234566/fin-ledger-api"
+Issues = "https://github.com/Shankar1234566/fin-ledger-api/issues"
+
+[project.scripts]
+fin-ledger = "src.cli:run"
+
+[project.optional-dependencies]
+test = ["pytest>=8.0.0"]
+
+[tool.setuptools]
+packages = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"

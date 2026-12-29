@@ -1,12 +1,40 @@
 ﻿name: CI
-on: [push, pull_request]
+
+on:
+  push:
+  pull_request:
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.11', '3.12']
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
-      - run: pip install -r requirements.txt
-      - run: pytest
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install test dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+
+      - name: Syntax check
+        run: python -m compileall -q src tests
+
+      - name: Run tests
+        run: python -m pytest
+
+      - name: CLI smoke test
+        run: |
+          python -m src --version
+          python -m src --help
+          python -m src demo --output /tmp/ledger.json --force
+          python -m src report --ledger /tmp/ledger.json --kind trial
+          python -m src report --ledger /tmp/ledger.json --kind income --format json
+          python -m src report --ledger /tmp/ledger.json --kind balance
+          python -m src statement --ledger /tmp/ledger.json --account cash
+          python -m src audit --ledger /tmp/ledger.json --format json
+          python -m src post --ledger /tmp/ledger.json --id e10 --debit cash --credit sales --amount 42.50 --memo "smoke"
+          python -m src void --ledger /tmp/ledger.json --id e10 --reason "smoke reversal"
